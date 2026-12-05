@@ -40,7 +40,9 @@ Computes event times and statuses from start, event, and review dates.
 Other survival: 
 \code{\link{OR.AJdiff}()},
 \code{\link{OR.KMdiff}()},
+\code{\link{OR.MSCox}()},
+\code{\link{OR.TDCox}()},
 \code{\link{OR.colselect}()},
-\code{\link{OR.tdCox}()}
+\code{\link{OR.mssurvdata}()}
 }
 \concept{survival}

@@ -65,7 +65,7 @@ coxph(Surv(data$time, data$status) ~ data$binary.cycle1)
 #> n= 500, number of events= 331
 
 # cycle 1 of placebo treatment as a time-dependent covariate recovers the null effect
-OR.tdCox(data$id, data$time, data$status, X.tdc = data.frame("cycle1" = data$date.cycle1))
+OR.TDCox(data$id, data$time, data$status, X.tdc = data.frame("cycle1" = data$date.cycle1))
 #> Warning in survival::Surv(tstart, tstop, event): Invalid status value,
 #> converted to NA
 #> Call:
@@ -133,6 +133,41 @@ print(data2)
 #> 3  3  12.02489         1 17.97162        0
 #> 4  4  17.97162         0 17.97162        0
 #> 5  5  24.01692         0 24.01692        0
+```
+
+### Example: multistate model
+
+``` r
+library(OncReg)
+data <- survival::myeloid
+data <- OR.mssurvdata(id = data$id, survtime = data$futime,
+                      survstatus = data$death,
+                      eventtimes = data[c("crtime", "rltime")],
+                      eventnames = c("CR", "relapse"),
+                      keep = data[c("trt", "flt3")])
+head(data)
+#>   id tstart tstop   event trt flt3
+#> 1  1      0    44      CR   B    C
+#> 2  1     44   113 relapse   B    C
+#> 3  1    113   235   death   B    C
+#> 4  2      0   286   death   A    B
+#> 5  3      0    38      CR   A    A
+#> 6  3     38  1983  censor   A    A
+
+# probability of being in complete remission (CR) at 1 year, arm B versus arm A
+OR.AJdiff(id = data$id, tstart = data$tstart, tstop = data$tstop,
+          event = data$event, group = as.numeric(data$trt == "B"),
+          statename = "CR", fixedt = 365.2425)
+#>        diff       SE         LL        UL           p
+#> 1 0.1287632 0.039846 0.05066644 0.2068599 0.001407398
+
+# hazard ratios for entering and leaving CR, stratified by FLT3 status
+OR.MSCox(id = data$id, tstart = data$tstart, tstop = data$tstop,
+         event = data$event, X = cbind(armB = as.numeric(data$trt == "B")),
+         statename = "CR", strata = data$flt3)
+#>                    HR        LL        UL          p
+#> entry: armB 1.2467534 1.0358253 1.5006333 0.01969131
+#> exit: armB  0.7423884 0.5805297 0.9493752 0.01759697
 ```
 
 ### Example: outlier detection

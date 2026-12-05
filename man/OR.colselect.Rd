@@ -42,8 +42,10 @@ Other summary:
 Other survival: 
 \code{\link{OR.AJdiff}()},
 \code{\link{OR.KMdiff}()},
-\code{\link{OR.survoutcome}()},
-\code{\link{OR.tdCox}()}
+\code{\link{OR.MSCox}()},
+\code{\link{OR.TDCox}()},
+\code{\link{OR.mssurvdata}()},
+\code{\link{OR.survoutcome}()}
 }
 \concept{summary}
 \concept{survival}

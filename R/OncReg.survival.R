@@ -1,98 +1,3 @@
-#' Difference in Aalen–Johansen state occupation probability at a fixed time point
-#'
-#' Compares the Aalen–Johansen¹ probability of being in a state at a fixed time
-#' point between each arm and the baseline arm (the lowest value of `group`).
-#' Confidence intervals use unpooled infinitesimal jackknife variances on the
-#' identity scale and *p*-values use Wald tests on the logit scale².
-#' @param id Vector of patient identifiers.
-#' @param tstart Numeric vector of interval start times.
-#' @param tstop Numeric vector of interval stop times.
-#' @param event Vector of the state entered at `tstop`, or `censor` if the
-#' interval ends in censoring.
-#' @param group Numeric vector of arm indicators (one value per row; constant
-#' within patient). The lowest value is the baseline arm.
-#' @param state String naming the state whose probability is compared.
-#' @param fixedt Numeric time point at which the probabilities are compared.
-#' @param censor Value of `event` that indicates censoring. Default = `"censor"`.
-#' @param conf.level Numeric confidence level. Default = `0.95`.
-#' @param LOCF Logical. If `TRUE`, the probability beyond an arm's last
-#' observation is carried forward. If `FALSE`, it is `NA`. Default = `FALSE`.
-#' @return A numeric matrix with one row per non-baseline arm, named by its
-#' `group` value, and columns:
-#' \describe{
-#'   \item{diff}{Difference in probability, arm minus baseline.}
-#'   \item{SE}{Standard error of the difference.}
-#'   \item{LL}{Lower confidence limit.}
-#'   \item{UL}{Upper confidence limit.}
-#'   \item{p}{Two-sided *p*-value.}
-#' }
-#' @details
-#' Each row of the input is one interval `(tstart, tstop]` for a patient, ending
-#' with entry into the state `event` or with censoring. All patients start in a
-#' common initial state.
-#'
-#' Where the probability is `0` or `1`, the standard error is set to `0`. When
-#' either arm's probability is `0` or `1`, the logit transform is undefined and
-#' the *p*-value falls back to the identity-scale Wald test. When both standard
-#' errors are `0`, the *p*-value is `1` if the arms are equal and `0` otherwise.
-#' @references
-#' 1. Aalen, O.O. and Johansen, S., 1978. An empirical transition matrix for
-#' non-homogeneous Markov chains based on censored observations.
-#' *Scandinavian Journal of Statistics*, 5(3), pp. 141–150.
-#' 2. Klein, J.P., Logan, B., Harhoff, M. and Andersen, P.K., 2007. Analyzing
-#' survival curves at a fixed point in time. *Statistics in Medicine*, 26(24),
-#' pp. 4505–4519.
-#' @family survival
-#' @export
-OR.AJdiff <- function(id, tstart, tstop, event, group, state, fixedt,
-                      censor = "censor", conf.level = 0.95, LOCF = FALSE) {
-  event   <- as.character(event)
-  states  <- unique(event[event != censor])
-  if (sum(states == state) == 0) stop("[OR.AJdiff] state not found in event")
-  # first level of event must be censoring
-  event   <- factor(event, levels = c(censor, states))
-  arms    <- sort(unique(group))
-  n.arms  <- length(arms)
-  pstate    <- numeric(n.arms)
-  pstate.SE <- numeric(n.arms)
-  for (i in 1:n.arms) {
-    in.arm <- group == arms[i]
-    fit    <- survival::survfit(survival::Surv(tstart[in.arm], tstop[in.arm], event[in.arm]) ~ 1,
-                                id = id[in.arm])
-    fit.t  <- summary(fit, times = fixedt, extend = TRUE)
-    k      <- match(state, fit$states)
-    pstate[i]    <- fit.t$pstate[1, k]
-    pstate.SE[i] <- fit.t$std.err[1, k] # identity scale for multistate fits
-    if (!LOCF && fixedt > max(tstop[in.arm])) { # undefined past the last observation
-      pstate[i]    <- NA
-      pstate.SE[i] <- NA
-    }
-  }
-  pstate.SE[pstate == 0 | pstate == 1] <- 0
-  pstate.base    <- pstate[1]
-  pstate.comp    <- pstate[-1]
-  pstate.SE.base <- pstate.SE[1]
-  pstate.SE.comp <- pstate.SE[-1]
-  diff    <- pstate.comp - pstate.base
-  diff.SE <- sqrt(pstate.SE.comp^2 + pstate.SE.base^2)
-  z       <- stats::qnorm(1 - (1 - conf.level) / 2)
-  # Wald chi-square on the logit scale; delta method: Var(logit p) = Var(p) / (p (1 - p))^2
-  Wald.chisq <- numeric(n.arms - 1)
-  logit.mask <- !is.na(diff) & pstate.base > 0 & pstate.base < 1 & pstate.comp > 0 & pstate.comp < 1
-  var.logit.base <- pstate.SE.base^2 / (pstate.base * (1 - pstate.base))^2
-  var.logit.comp <- pstate.SE.comp[logit.mask]^2 / (pstate.comp[logit.mask] * (1 - pstate.comp[logit.mask]))^2
-  Wald.chisq[logit.mask] <- (stats::qlogis(pstate.comp[logit.mask]) - stats::qlogis(pstate.base))^2 /
-    (var.logit.base + var.logit.comp)
-  # fallback: identity-scale Wald where either arm is at 0 or 1 (logit undefined)
-  Wald.chisq[!logit.mask] <- diff[!logit.mask]^2 / diff.SE[!logit.mask]^2
-  p <- 2 * stats::pnorm(-sqrt(Wald.chisq))
-  p[diff.SE == 0 & diff == 0] <- 1   # fallback: both arms at the same boundary
-  p[diff.SE == 0 & diff != 0] <- 0   # fallback: arms at opposite boundaries
-  output <- cbind(diff, diff.SE, diff - z * diff.SE, diff + z * diff.SE, p)
-  dimnames(output) <- list(arms[-1], c("diff", "SE", "LL", "UL", "p"))
-  return(output)
-}
-
 #' Difference in Kaplan–Meier survival at a fixed time point
 #'
 #' Compares Kaplan–Meier survival at a fixed time point between each arm and
@@ -246,10 +151,10 @@ OR.survoutcome <- function(startdate, eventdate, reviewdate,
 #' data$date.cycle1 <- 1
 #' data$date.cycle1[runif(n) < 0.05] <- NA
 #' data$date.cycle1[data$date.cycle1 > data$time] <- NA
-#' OR.tdCox(data$time, data$status, X.tdc = data.frame("cycle1" = data$date.cycle1))
+#' OR.TDCox(data$time, data$status, X.tdc = data.frame("cycle1" = data$date.cycle1))
 #' @family survival
 #' @export
-OR.tdCox <- function(time, status, X.tdc, X = NULL, strata = NULL) {
+OR.TDCox <- function(time, status, X.tdc, X = NULL, strata = NULL) {
   # one subject per element of time
   id <- seq_along(time)
   data <- data.frame("id" = id, "survtime" = time, "survstatus" = status)

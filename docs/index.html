@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="index.html">OncReg</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.24.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.25.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -106,7 +106,7 @@
 <span><span class="co">#&gt; n= 500, number of events= 331</span></span>
 <span></span>
 <span><span class="co"># cycle 1 of placebo treatment as a time-dependent covariate recovers the null effect</span></span>
-<span><span class="fu"><a href="reference/OR.tdCox.html">OR.tdCox</a></span><span class="op">(</span><span class="va">data</span><span class="op">$</span><span class="va">id</span>, <span class="va">data</span><span class="op">$</span><span class="va">time</span>, <span class="va">data</span><span class="op">$</span><span class="va">status</span>, X.tdc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="st">"cycle1"</span> <span class="op">=</span> <span class="va">data</span><span class="op">$</span><span class="va">date.cycle1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/OR.TDCox.html">OR.TDCox</a></span><span class="op">(</span><span class="va">data</span><span class="op">$</span><span class="va">id</span>, <span class="va">data</span><span class="op">$</span><span class="va">time</span>, <span class="va">data</span><span class="op">$</span><span class="va">status</span>, X.tdc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="st">"cycle1"</span> <span class="op">=</span> <span class="va">data</span><span class="op">$</span><span class="va">date.cycle1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning in survival::Surv(tstart, tstop, event): Invalid status value,</span></span>
 <span><span class="co">#&gt; converted to NA</span></span>
 <span><span class="co">#&gt; Call:</span></span>
@@ -176,9 +176,44 @@
 <span><span class="co">#&gt; 5  5  24.01692         0 24.01692        0</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="example-outlier-detection">Example: outlier detection<a class="anchor" aria-label="anchor" href="#example-outlier-detection"></a>
+<h3 id="example-multistate-model">Example: multistate model<a class="anchor" aria-label="anchor" href="#example-multistate-model"></a>
 </h3>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/hongconsulting/OncReg" class="external-link">OncReg</a></span><span class="op">)</span></span>
+<span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu">survival</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/survival/man/myeloid.html" class="external-link">myeloid</a></span></span>
+<span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/OR.mssurvdata.html">OR.mssurvdata</a></span><span class="op">(</span>id <span class="op">=</span> <span class="va">data</span><span class="op">$</span><span class="va">id</span>, survtime <span class="op">=</span> <span class="va">data</span><span class="op">$</span><span class="va">futime</span>,</span>
+<span>                      survstatus <span class="op">=</span> <span class="va">data</span><span class="op">$</span><span class="va">death</span>,</span>
+<span>                      eventtimes <span class="op">=</span> <span class="va">data</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"crtime"</span>, <span class="st">"rltime"</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>                      eventnames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CR"</span>, <span class="st">"relapse"</span><span class="op">)</span>,</span>
+<span>                      keep <span class="op">=</span> <span class="va">data</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"trt"</span>, <span class="st">"flt3"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   id tstart tstop   event trt flt3</span></span>
+<span><span class="co">#&gt; 1  1      0    44      CR   B    C</span></span>
+<span><span class="co">#&gt; 2  1     44   113 relapse   B    C</span></span>
+<span><span class="co">#&gt; 3  1    113   235   death   B    C</span></span>
+<span><span class="co">#&gt; 4  2      0   286   death   A    B</span></span>
+<span><span class="co">#&gt; 5  3      0    38      CR   A    A</span></span>
+<span><span class="co">#&gt; 6  3     38  1983  censor   A    A</span></span>
+<span></span>
+<span><span class="co"># probability of being in complete remission (CR) at 1 year, arm B versus arm A</span></span>
+<span><span class="fu"><a href="reference/OR.AJdiff.html">OR.AJdiff</a></span><span class="op">(</span>id <span class="op">=</span> <span class="va">data</span><span class="op">$</span><span class="va">id</span>, tstart <span class="op">=</span> <span class="va">data</span><span class="op">$</span><span class="va">tstart</span>, tstop <span class="op">=</span> <span class="va">data</span><span class="op">$</span><span class="va">tstop</span>,</span>
+<span>          event <span class="op">=</span> <span class="va">data</span><span class="op">$</span><span class="va">event</span>, group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">data</span><span class="op">$</span><span class="va">trt</span> <span class="op">==</span> <span class="st">"B"</span><span class="op">)</span>,</span>
+<span>          statename <span class="op">=</span> <span class="st">"CR"</span>, fixedt <span class="op">=</span> <span class="fl">365.2425</span><span class="op">)</span></span>
+<span><span class="co">#&gt;        diff       SE         LL        UL           p</span></span>
+<span><span class="co">#&gt; 1 0.1287632 0.039846 0.05066644 0.2068599 0.001407398</span></span>
+<span></span>
+<span><span class="co"># hazard ratios for entering and leaving CR, stratified by FLT3 status</span></span>
+<span><span class="fu"><a href="reference/OR.MSCox.html">OR.MSCox</a></span><span class="op">(</span>id <span class="op">=</span> <span class="va">data</span><span class="op">$</span><span class="va">id</span>, tstart <span class="op">=</span> <span class="va">data</span><span class="op">$</span><span class="va">tstart</span>, tstop <span class="op">=</span> <span class="va">data</span><span class="op">$</span><span class="va">tstop</span>,</span>
+<span>         event <span class="op">=</span> <span class="va">data</span><span class="op">$</span><span class="va">event</span>, X <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>armB <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">data</span><span class="op">$</span><span class="va">trt</span> <span class="op">==</span> <span class="st">"B"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>         statename <span class="op">=</span> <span class="st">"CR"</span>, strata <span class="op">=</span> <span class="va">data</span><span class="op">$</span><span class="va">flt3</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                    HR        LL        UL          p</span></span>
+<span><span class="co">#&gt; entry: armB 1.2467534 1.0358253 1.5006333 0.01969131</span></span>
+<span><span class="co">#&gt; exit: armB  0.7423884 0.5805297 0.9493752 0.01759697</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="example-outlier-detection">Example: outlier detection<a class="anchor" aria-label="anchor" href="#example-outlier-detection"></a>
+</h3>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">36.3</span>, <span class="fl">47.9</span>, <span class="fl">47.2</span>, <span class="fl">43.9</span>, <span class="fl">47.6</span>, <span class="fl">49.6</span>, <span class="fl">53.2</span>, <span class="fl">59.3</span>, <span class="fl">63.2</span>, <span class="fl">70.8</span>, <span class="fl">75.9</span>, <span class="fl">88.5</span>,</span>
 <span>       <span class="fl">97.3</span>, <span class="fl">103.6</span>, <span class="fl">6.1</span>, <span class="fl">120.2</span>, <span class="fl">135.8</span>, <span class="fl">139.4</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fl">1</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span></span>

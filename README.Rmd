@@ -65,7 +65,7 @@ data$binary.cycle1 <- as.numeric(!is.na(data$date.cycle1))
 coxph(Surv(data$time, data$status) ~ data$binary.cycle1)
 
 # cycle 1 of placebo treatment as a time-dependent covariate recovers the null effect
-OR.tdCox(data$id, data$time, data$status, X.tdc = data.frame("cycle1" = data$date.cycle1))
+OR.TDCox(data$id, data$time, data$status, X.tdc = data.frame("cycle1" = data$date.cycle1))
 ```
 
 ### Example: Microsoft Excel dates and survival analysis
@@ -102,6 +102,28 @@ data2$PFSstatus <- OR.survoutcome(data1$diagnosis, data1$PFS, data1$lastreview)[
 data2$OSmonths <- OR.survoutcome(data1$diagnosis, data1$death, data1$lastreview)[, 1]
 data2$OSstatus <- OR.survoutcome(data1$diagnosis, data1$death, data1$lastreview)[, 2]
 print(data2)
+```
+
+### Example: multistate model
+```{r example_multistate}
+library(OncReg)
+data <- survival::myeloid
+data <- OR.mssurvdata(id = data$id, survtime = data$futime,
+                      survstatus = data$death,
+                      eventtimes = data[c("crtime", "rltime")],
+                      eventnames = c("CR", "relapse"),
+                      keep = data[c("trt", "flt3")])
+head(data)
+
+# probability of being in complete remission (CR) at 1 year, arm B versus arm A
+OR.AJdiff(id = data$id, tstart = data$tstart, tstop = data$tstop,
+          event = data$event, group = as.numeric(data$trt == "B"),
+          statename = "CR", fixedt = 365.2425)
+
+# hazard ratios for entering and leaving CR, stratified by FLT3 status
+OR.MSCox(id = data$id, tstart = data$tstart, tstop = data$tstop,
+         event = data$event, X = cbind(armB = as.numeric(data$trt == "B")),
+         statename = "CR", strata = data$flt3)
 ```
 
 ### Example: outlier detection
