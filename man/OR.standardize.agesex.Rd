@@ -31,8 +31,8 @@ residuals divided by their standard deviation.
 \seealso{
 Other other: 
 \code{\link{OR.RCS}()},
+\code{\link{OR.cachem.NA.rm}()},
 \code{\link{OR.holdout}()},
-\code{\link{OR.memoise.NA.rm}()},
 \code{\link{OR.permutations}()},
 \code{\link{OR.read.csv.stub}()}
 }
