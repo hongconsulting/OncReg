@@ -140,7 +140,7 @@ print(data2)
 ``` r
 library(OncReg)
 data <- survival::myeloid
-data <- OR.mssurvdata(id = data$id, survtime = data$futime,
+data <- OR.MSsurvdata(id = data$id, survtime = data$futime,
                       survstatus = data$death,
                       eventtimes = data[c("crtime", "rltime")],
                       eventnames = c("CR", "relapse"),

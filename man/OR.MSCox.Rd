@@ -69,7 +69,7 @@ observed exits, there are no exit rows.
 }
 \examples{
 data <- survival::myeloid
-data <- OR.mssurvdata(id = data$id, survtime = data$futime,
+data <- OR.MSsurvdata(id = data$id, survtime = data$futime,
                       survstatus = data$death,
                       eventtimes = data[c("crtime", "rltime")],
                       eventnames = c("CR", "relapse"),
@@ -92,9 +92,9 @@ pp. 1100–1120.
 Other survival: 
 \code{\link{OR.AJdiff}()},
 \code{\link{OR.KMdiff}()},
+\code{\link{OR.MSsurvdata}()},
 \code{\link{OR.TDCox}()},
 \code{\link{OR.colselect}()},
-\code{\link{OR.mssurvdata}()},
 \code{\link{OR.survoutcome}()}
 }
 \concept{survival}

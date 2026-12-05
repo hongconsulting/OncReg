@@ -140,16 +140,16 @@ pp. 1100–1120.</p></li>
     <div class="dont-index"><p>Other survival:
 <code><a href="OR.AJdiff.html">OR.AJdiff</a>()</code>,
 <code><a href="OR.KMdiff.html">OR.KMdiff</a>()</code>,
+<code><a href="OR.MSsurvdata.html">OR.MSsurvdata</a>()</code>,
 <code><a href="OR.TDCox.html">OR.TDCox</a>()</code>,
 <code><a href="OR.colselect.html">OR.colselect</a>()</code>,
-<code><a href="OR.mssurvdata.html">OR.mssurvdata</a>()</code>,
 <code><a href="OR.survoutcome.html">OR.survoutcome</a>()</code></p></div>
     </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu">survival</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/survival/man/myeloid.html" class="external-link">myeloid</a></span></span></span>
-<span class="r-in"><span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu"><a href="OR.mssurvdata.html">OR.mssurvdata</a></span><span class="op">(</span>id <span class="op">=</span> <span class="va">data</span><span class="op">$</span><span class="va">id</span>, survtime <span class="op">=</span> <span class="va">data</span><span class="op">$</span><span class="va">futime</span>,</span></span>
+<span class="r-in"><span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu"><a href="OR.MSsurvdata.html">OR.MSsurvdata</a></span><span class="op">(</span>id <span class="op">=</span> <span class="va">data</span><span class="op">$</span><span class="va">id</span>, survtime <span class="op">=</span> <span class="va">data</span><span class="op">$</span><span class="va">futime</span>,</span></span>
 <span class="r-in"><span>                      survstatus <span class="op">=</span> <span class="va">data</span><span class="op">$</span><span class="va">death</span>,</span></span>
 <span class="r-in"><span>                      eventtimes <span class="op">=</span> <span class="va">data</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"crtime"</span>, <span class="st">"rltime"</span><span class="op">)</span><span class="op">]</span>,</span></span>
 <span class="r-in"><span>                      eventnames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CR"</span>, <span class="st">"relapse"</span><span class="op">)</span>,</span></span>

@@ -46,8 +46,8 @@ Other survival:
 \code{\link{OR.AJdiff}()},
 \code{\link{OR.KMdiff}()},
 \code{\link{OR.MSCox}()},
+\code{\link{OR.MSsurvdata}()},
 \code{\link{OR.colselect}()},
-\code{\link{OR.mssurvdata}()},
 \code{\link{OR.survoutcome}()}
 }
 \concept{survival}

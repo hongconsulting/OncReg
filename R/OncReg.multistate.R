@@ -44,7 +44,7 @@
 #' pp. 4505–4519.
 #' @examples
 #' data <- survival::myeloid
-#' data <- OR.mssurvdata(id = data$id, survtime = data$futime,
+#' data <- OR.MSsurvdata(id = data$id, survtime = data$futime,
 #'                       survstatus = data$death,
 #'                       eventtimes = data[c("crtime", "rltime")],
 #'                       eventnames = c("CR", "relapse"),
@@ -145,7 +145,7 @@ OR.AJdiff <- function(id, tstart, tstop, event, group, statename, fixedt,
 #' pp. 1100–1120.
 #' @examples
 #' data <- survival::myeloid
-#' data <- OR.mssurvdata(id = data$id, survtime = data$futime,
+#' data <- OR.MSsurvdata(id = data$id, survtime = data$futime,
 #'                       survstatus = data$death,
 #'                       eventtimes = data[c("crtime", "rltime")],
 #'                       eventnames = c("CR", "relapse"),
@@ -274,7 +274,7 @@ OR.MSCox <- function(id, tstart, tstop, event, X, statename = NULL, shared = TRU
 #' `survtime`, and distinct within a patient.
 #' @examples
 #' data <- survival::myeloid
-#' data <- OR.mssurvdata(id = data$id, survtime = data$futime,
+#' data <- OR.MSsurvdata(id = data$id, survtime = data$futime,
 #'                       survstatus = data$death,
 #'                       eventtimes = data[c("crtime", "rltime")],
 #'                       eventnames = c("CR", "relapse"),
@@ -282,28 +282,28 @@ OR.MSCox <- function(id, tstart, tstop, event, X, statename = NULL, shared = TRU
 #' head(data)
 #' @family survival
 #' @export
-OR.mssurvdata <- function(id, survtime, survstatus = NULL, eventtimes, eventnames = NULL,
+OR.MSsurvdata <- function(id, survtime, survstatus = NULL, eventtimes, eventnames = NULL,
                           keep = NULL, censorname = "censor", terminalname = "death") {
   eventtimes <- as.matrix(eventtimes)
   if (is.null(eventnames)) eventnames <- colnames(eventtimes)
   n <- length(id)
   if (length(survtime) != n | nrow(eventtimes) != n) {
-    stop("[OR.mssurvdata] id, survtime and eventtimes must have one value or row per patient")
+    stop("[OR.MSsurvdata] id, survtime and eventtimes must have one value or row per patient")
   }
   if (length(eventnames) != ncol(eventtimes)) {
-    stop("[OR.mssurvdata] eventnames must have one value per column of eventtimes")
+    stop("[OR.MSsurvdata] eventnames must have one value per column of eventtimes")
   }
-  if (sum(duplicated(id)) > 0) stop("[OR.mssurvdata] id must have one value per patient")
-  if (sum(is.na(id) | is.na(survtime)) > 0) stop("[OR.mssurvdata] id and survtime must not contain missing values")
+  if (sum(duplicated(id)) > 0) stop("[OR.MSsurvdata] id must have one value per patient")
+  if (sum(is.na(id) | is.na(survtime)) > 0) stop("[OR.MSsurvdata] id and survtime must not contain missing values")
   if (!is.null(survstatus)) {
     if (length(survstatus) != n | sum(is.na(survstatus)) > 0) {
-      stop("[OR.mssurvdata] survstatus must have one non-missing value per patient")
+      stop("[OR.MSsurvdata] survstatus must have one non-missing value per patient")
     }
     if (sum(eventnames == terminalname) > 0) {
-      stop("[OR.mssurvdata] terminal state given both in survstatus and in eventtimes")
+      stop("[OR.MSsurvdata] terminal state given both in survstatus and in eventtimes")
     }
   }
-  if (!is.null(keep) && nrow(keep) != n) stop("[OR.mssurvdata] keep must have one row per patient")
+  if (!is.null(keep) && nrow(keep) != n) stop("[OR.MSsurvdata] keep must have one row per patient")
   rows <- vector("list", n)
   n.rows <- integer(n)
   for (i in 1:n) {
@@ -315,9 +315,9 @@ OR.mssurvdata <- function(id, survtime, survstatus = NULL, eventtimes, eventname
       times <- c(times, survtime[i])
       entered <- c(entered, terminalname)
     }
-    if (sum(times <= 0) > 0) stop("[OR.mssurvdata] event times must be positive for id ", id[i])
-    if (sum(times > survtime[i]) > 0) stop("[OR.mssurvdata] event after survtime for id ", id[i])
-    if (sum(duplicated(times)) > 0) stop("[OR.mssurvdata] tied event times for id ", id[i])
+    if (sum(times <= 0) > 0) stop("[OR.MSsurvdata] event times must be positive for id ", id[i])
+    if (sum(times > survtime[i]) > 0) stop("[OR.MSsurvdata] event after survtime for id ", id[i])
+    if (sum(duplicated(times)) > 0) stop("[OR.MSsurvdata] tied event times for id ", id[i])
     order.times <- order(times)
     times <- times[order.times]
     entered <- entered[order.times]
