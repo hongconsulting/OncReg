@@ -1,6 +1,6 @@
 Package: OncReg
 Title: Cancer Registry Tools
-Version: 0.23.2
+Version: 0.24.0
 Authors@R: 
     person("Wei", "Hong", , "wei.hong@hongconsulting.ai", role = c("aut", "cre"))
 Description: Tools for working with cancer registry data.
@@ -16,7 +16,8 @@ Imports:
     jsonlite,
     memoise,
     stats,
-    survival
+    survival,
+    TSP
 URL: https://github.com/hongconsulting/OncReg,
     https://hongconsulting.github.io/OncReg
 BugReports: https://github.com/hongconsulting/OncReg/issues

@@ -6,8 +6,12 @@
 <url><loc>https://hongconsulting.github.io/OncReg/reference/AICR.Huber.html</loc></url>
 <url><loc>https://hongconsulting.github.io/OncReg/reference/OR.0.rm.html</loc></url>
 <url><loc>https://hongconsulting.github.io/OncReg/reference/OR.0.to.NA.html</loc></url>
+<url><loc>https://hongconsulting.github.io/OncReg/reference/OR.AJdiff.html</loc></url>
 <url><loc>https://hongconsulting.github.io/OncReg/reference/OR.F.to.NA.html</loc></url>
+<url><loc>https://hongconsulting.github.io/OncReg/reference/OR.Google.TSP.2opt.html</loc></url>
+<url><loc>https://hongconsulting.github.io/OncReg/reference/OR.Google.TSP.bruteforce.html</loc></url>
 <url><loc>https://hongconsulting.github.io/OncReg/reference/OR.Google.TSP.html</loc></url>
+<url><loc>https://hongconsulting.github.io/OncReg/reference/OR.Google.VRP.2opt.html</loc></url>
 <url><loc>https://hongconsulting.github.io/OncReg/reference/OR.Google.address.html</loc></url>
 <url><loc>https://hongconsulting.github.io/OncReg/reference/OR.Google.distance.html</loc></url>
 <url><loc>https://hongconsulting.github.io/OncReg/reference/OR.KMdiff.html</loc></url>
@@ -50,6 +54,7 @@
 <url><loc>https://hongconsulting.github.io/OncReg/reference/OR.max.html</loc></url>
 <url><loc>https://hongconsulting.github.io/OncReg/reference/OR.mdyY.to.Excel.html</loc></url>
 <url><loc>https://hongconsulting.github.io/OncReg/reference/OR.mean.html</loc></url>
+<url><loc>https://hongconsulting.github.io/OncReg/reference/OR.memoise.NA.rm.html</loc></url>
 <url><loc>https://hongconsulting.github.io/OncReg/reference/OR.merge.wide.html</loc></url>
 <url><loc>https://hongconsulting.github.io/OncReg/reference/OR.min.html</loc></url>
 <url><loc>https://hongconsulting.github.io/OncReg/reference/OR.mode.html</loc></url>

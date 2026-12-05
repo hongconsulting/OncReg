@@ -91,7 +91,41 @@ OR.Google.distance <- function(a, b, key, cache) {
   return(output)
 }
 
-#' Travelling salesman distance via Google Routes API
+#' Travelling salesman distance via Google Routes API using 2-opt heuristic
+#'
+#' Computes an approximately shortest round-trip distance in km starting and
+#' ending at the origin, visiting each destination exactly once, via 2-opt¹
+#' local search from multiple random starting tours. Distances are computed via
+#' `OR.Google.distance()`. Unlike `OR.Google.TSP.bruteforce()`, scales to large
+#' numbers of destinations but does not guarantee the shortest route.
+#' @param origin String starting and ending address.
+#' @param destinations String vector of addresses to visit.
+#' @param key String Google API key.
+#' @param cache String path to a `cachem` disk cache directory.
+#' @param rep Integer number of random starting tours. Default = `20`.
+#' @return Numeric scalar approximately shortest round-trip distance in km.
+#' @family GoogleMapsPlatform
+#' @references
+#' 1. Croes, G.A., 1958. A method for solving traveling-salesman problems.
+#' *Operations Research*, 6(6), pp. 791–812.
+#' @export
+OR.Google.TSP.2opt <- function(origin, destinations, key, cache, rep = 20) {
+  addresses <- c(origin, unique(destinations))
+  n <- length(addresses)
+  distance.matrix <- matrix(0, n, n)
+  for (i in 1:(n - 1)) {
+    for (j in (i + 1):n) {
+      distance.matrix[i, j] <- OR.Google.distance(addresses[i], addresses[j], key, cache)
+      distance.matrix[j, i] <- distance.matrix[i, j]
+    } # OR.Google.distance() sorts its inputs, so the matrix is symmetric
+  }
+  if (sum(is.na(distance.matrix)) > 0) stop("[OR.Google.TSP.2opt] unresolved distance")
+  # 2-opt from rep random starting tours, keeping the shortest
+  tour <- TSP::solve_TSP(TSP::TSP(distance.matrix), method = "two_opt", rep = rep)
+  return(TSP::tour_length(tour))
+}
+
+#' Travelling salesman distance via Google Routes API using brute force
 #'
 #' Computes the shortest round-trip distance in km starting and ending at the
 #' origin, visiting each destination exactly once, via brute-force enumeration
@@ -105,7 +139,7 @@ OR.Google.distance <- function(a, b, key, cache) {
 #' @return Numeric scalar shortest round-trip distance in km.
 #' @family GoogleMapsPlatform
 #' @export
-OR.Google.TSP <- function(origin, destinations, key, cache, echo = FALSE) {
+OR.Google.TSP.bruteforce <- function(origin, destinations, key, cache, echo = FALSE) {
   n <- length(destinations)
   permutation.matrix <- OR.permutations(n, n)
   addresses <- c(origin, destinations)
@@ -136,4 +170,58 @@ OR.Google.TSP <- function(origin, destinations, key, cache, echo = FALSE) {
     }
   }
   return(as.numeric(shortest[1]))
+}
+
+#' Vehicle routing distance via Google Routes API using 2-opt and optimal split
+#'
+#' Computes an approximately shortest total distance in km for multiple
+#' round trips starting and ending at the origin, each visiting no more than
+#' `max.stops` destinations, with each destination visited exactly once. A single
+#' 2-opt¹ tour through all destinations is cut into consecutive round trips at
+#' the cut points that minimize the total distance, found by a shortest-path
+#' search over all valid cuts (Beasley's route first—cluster second²). The
+#' split is optimal for the given tour order. Distances are computed via
+#' `OR.Google.distance()`.
+#' @param origin String starting and ending address.
+#' @param destinations String vector of addresses to visit.
+#' @param key String Google API key.
+#' @param cache String path to a `cachem` disk cache directory.
+#' @param max.stops Integer maximum number of destinations per round trip.
+#' Default = `4`.
+#' @param rep Integer number of random starting tours. Default = `100`.
+#' @return Numeric scalar approximately shortest total distance in km.
+#' @family GoogleMapsPlatform
+#' @references
+#' 1. Croes, G.A., 1958. A method for solving traveling-salesman problems.
+#' *Operations Research*, 6(6), pp. 791–812.
+#' 2. Beasley, J.E., 1983. Route first—cluster second methods for vehicle
+#' routing. *Omega*, 11(4), pp. 403–408.
+#' @export
+OR.Google.VRP.2opt <- function(origin, destinations, key, cache, max.stops = 4, rep = 100) {
+  addresses <- c(origin, unique(destinations))
+  n <- length(addresses)
+  distance.matrix <- matrix(0, n, n)
+  for (i in 1:(n - 1)) {
+    for (j in (i + 1):n) {
+      distance.matrix[i, j] <- OR.Google.distance(addresses[i], addresses[j], key, cache)
+      distance.matrix[j, i] <- distance.matrix[i, j]
+    } # OR.Google.distance() sorts its inputs, so the matrix is symmetric
+  }
+  if (sum(is.na(distance.matrix)) > 0) stop("[OR.Google.VRP.2opt] unresolved distance")
+  # single 2-opt tour through all destinations, rotated to start at the origin
+  tour <- as.integer(TSP::solve_TSP(TSP::TSP(distance.matrix), method = "two_opt", rep = rep))
+  start <- which(tour == 1)
+  tour.order <- c(tour[start:n], tour[seq_len(start - 1)])[-1]
+  m <- n - 1
+  # cost[k + 1] = shortest total distance covering the first k stops of the tour
+  cost <- c(0, numeric(m) + Inf)
+  for (k in 1:m) {
+    for (j in max(0, k - max.stops):(k - 1)) { # one round trip: origin -> stops j+1..k -> origin
+      stops <- tour.order[(j + 1):k]
+      loop <- distance.matrix[1, stops[1]] + distance.matrix[stops[length(stops)], 1]
+      if (length(stops) > 1) loop <- loop + sum(distance.matrix[cbind(stops[-length(stops)], stops[-1])])
+      cost[k + 1] <- min(cost[k + 1], cost[j + 1] + loop)
+    }
+  }
+  return(cost[m + 1])
 }

@@ -23,6 +23,7 @@ and combines them by rows.
 Other other: 
 \code{\link{OR.RCS}()},
 \code{\link{OR.holdout}()},
+\code{\link{OR.memoise.NA.rm}()},
 \code{\link{OR.permutations}()},
 \code{\link{OR.standardize.agesex}()}
 }

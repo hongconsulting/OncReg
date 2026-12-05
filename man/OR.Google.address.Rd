@@ -23,7 +23,9 @@ processing return \code{NA} early, and results are memoized to disk.
 }
 \seealso{
 Other GoogleMapsPlatform: 
-\code{\link{OR.Google.TSP}()},
+\code{\link{OR.Google.TSP.2opt}()},
+\code{\link{OR.Google.TSP.bruteforce}()},
+\code{\link{OR.Google.VRP.2opt}()},
 \code{\link{OR.Google.distance}()}
 }
 \concept{GoogleMapsPlatform}

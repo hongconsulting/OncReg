@@ -22,6 +22,7 @@ lexicographic order.
 Other other: 
 \code{\link{OR.RCS}()},
 \code{\link{OR.holdout}()},
+\code{\link{OR.memoise.NA.rm}()},
 \code{\link{OR.read.csv.stub}()},
 \code{\link{OR.standardize.agesex}()}
 }

@@ -30,7 +30,9 @@ identical resolved addresses return \code{0}, otherwise return \code{NA}.
 }
 \seealso{
 Other GoogleMapsPlatform: 
-\code{\link{OR.Google.TSP}()},
+\code{\link{OR.Google.TSP.2opt}()},
+\code{\link{OR.Google.TSP.bruteforce}()},
+\code{\link{OR.Google.VRP.2opt}()},
 \code{\link{OR.Google.address}()}
 }
 \concept{GoogleMapsPlatform}

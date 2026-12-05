@@ -40,6 +40,7 @@ Other summary:
 \code{\link{OR.sum}()}
 
 Other survival: 
+\code{\link{OR.AJdiff}()},
 \code{\link{OR.KMdiff}()},
 \code{\link{OR.survoutcome}()},
 \code{\link{OR.tdCox}()}

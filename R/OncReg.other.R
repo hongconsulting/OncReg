@@ -18,6 +18,23 @@ OR.holdout <- function(n, proportion, seed = 24601) {
   return(sample(rep(c(1, 0), c(k, n - k))))
 }
 
+#' Remove missing results from memoise cache
+#'
+#' Deletes all memoised results equal to `NA` from a `cachem` disk cache.
+#' @param cache String path to a `cachem` disk cache directory.
+#' @return Integer number of cache entries removed.
+#' @family other
+#' @export
+OR.memoise.NA.rm <- function(cache) {
+  if (!dir.exists(cache)) stop("[OR.memoise.NA.rm] cache directory not found")
+  files <- list.files(cache, full.names = TRUE)
+  is.removed <- logical(length(files))
+  for (k in seq_along(files)) { # memoise stores each result as list(value, visible)
+    if (is.na(readRDS(files[k])$value[1])) is.removed[k] <- file.remove(files[k])
+  }
+  return(sum(is.removed))
+}
+
 #' Enumerate permutations of k out of n items
 #'
 #' Returns all length-`k` permutations of the integers from 1 to `n`, in

@@ -52,6 +52,7 @@ clinicians. \emph{Bone Marrow Transplantation}, 55(4), pp. 675–680.
 \seealso{
 Other other: 
 \code{\link{OR.holdout}()},
+\code{\link{OR.memoise.NA.rm}()},
 \code{\link{OR.permutations}()},
 \code{\link{OR.read.csv.stub}()},
 \code{\link{OR.standardize.agesex}()}
